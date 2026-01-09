@@ -1,0 +1,43 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ .Values.applicationName }}-clusterrolebinding
+subjects:
+  - kind: ServiceAccount
+    name: {{ .Values.applicationName }}-sa
+    namespace: {{ .Values.namespace }}
+roleRef:
+  kind: ClusterRole
+  name: {{ .Values.applicationName }}-clusterrole
+  apiGroup: rbac.authorization.k8s.io
+
+---
+
+# Cluster Role Binding for kube-state-metrics
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ .Values.applicationName }}-kube-state-metrics-binding
+subjects:
+  - kind: ServiceAccount
+    name: {{ .Values.applicationName }}-kube-state-metrics
+    namespace: {{ .Values.namespace }}
+roleRef:
+  kind: ClusterRole
+  name: {{ .Values.applicationName }}-kube-state-metrics-role  # Name of the ClusterRole
+  apiGroup: rbac.authorization.k8s.io
+
+--- 
+# Cluster Role Binding for kube-state-metrics
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ .Values.applicationName }}-node-exporter
+subjects:
+  - kind: ServiceAccount
+    name: {{ .Values.applicationName }}-node-exporter
+    namespace: {{ .Values.namespace }}
+roleRef:
+  kind: ClusterRole
+  name: {{ .Values.applicationName }}-node-exporter-role  # Name of the ClusterRole
+  apiGroup: rbac.authorization.k8s.io

@@ -1,0 +1,29 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Values.applicationName }}-ingress
+  namespace: monitoring
+  annotations:
+    nginx.ingress.kubernetes.io/whitelist-source-range: "{{ .Values.ingress.whitelistIP }}" # Whitelisting annotations
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/ssl-redirect: "true" # Enforces HTTPS redirect
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "{{ .Values.ingress.proxyConnectTimeout }}"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "{{ .Values.ingress.proxyReadTimeout }}"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+      - {{ .Values.ingress.host }} # Domain name
+      secretName: {{ .Values.applicationName }}-tls-secret # Secret for TLS cert
+  rules:
+    - host: {{ .Values.ingress.host }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ .Values.applicationName }}-service
+                port:
+                  number: {{ .Values.service.port }}
+                  

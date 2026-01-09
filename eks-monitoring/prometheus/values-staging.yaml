@@ -1,0 +1,38 @@
+# Prometheus deployment configuration
+applicationName: Prometheus
+namespace: monitoring
+replicas: 3
+image:
+  repository: prom/prometheus
+  tag: latest
+  #pullPolicy: IfNotPresent
+resources:
+  limits:
+    cpu: "500m"
+    memory: "1Gi"
+  requests:
+    cpu: "250m"
+    memory: "512Mi"
+ports:
+  containerPort: 9090
+
+securityContext:
+  runAsUser: 1000  # Default prometheus user
+  #fsGroup: 2000    
+  allowPrivilegeEscalation: false 
+  runAsGroup: 2000 
+
+# Service configuration for exposing Prometheus
+service:
+  type: ClusterIP  # Change to LoadBalancer if you need external access
+  port: 9090
+  targetPort: 9090
+  protocol: TCP
+
+# Persistent Volume Claim for Prometheus storage 
+storage:
+  size: 10Gi  
+  accessMode: ReadWriteOnce
+  storageClassName: gp2  
+
+

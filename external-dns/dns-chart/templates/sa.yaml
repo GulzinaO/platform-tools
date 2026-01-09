@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  annotations:
+    eks.amazonaws.com/role-arn: {{ .Values.serviceAccount.annotations.dns_role }}
+  name: external-dns-sa
+  namespace: kube-system

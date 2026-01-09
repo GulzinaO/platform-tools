@@ -1,0 +1,136 @@
+global:
+  namespace: logging
+
+
+elasticsearch:
+  name: elasticsearch
+  image:
+    repository: elasticsearch
+    tag: "8.17.2"
+  replicas: 1
+  resources:
+    limits:
+      cpu: "1000m"
+      memory: "2Gi"
+    requests:
+      cpu: "500m"
+      memory: "1Gi"
+  ports:
+    http: 9200
+    transport: 9300
+  volumeMounts:
+    volumeMountName: data
+    volumeMountPath: "/usr/share/elasticsearch/data"
+  clusterName: "k8s-logs"
+  discoverySeedHosts: "elasticsearch-0.elasticsearch-svc.logging.svc.cluster.local"
+  clusterInitialMasterNodes: "elasticsearch-0"
+  javaOpts: "-Xms512m -Xmx512m"
+  securityEnabled: "false"
+  appConfig:
+    initContainers:
+      image: busybox
+  storage: 5Gi
+  storageClassName: gp2
+  serviceAccountRole: arn:aws:iam::340924313311:role/EFKSecretsRole
+
+
+kibana:
+  name: kibana
+  replicas: 1
+  image:
+    repository: kibana
+    tag: "8.17.2"
+  resources:
+    limits:
+      cpu: "1000m"
+      memory: "2Gi"
+    requests:
+      cpu: "250m"
+      memory: "1Gi"
+  env:
+    elasticsearchHosts: "http://elasticsearch-svc.logging.svc.cluster.local:9200"
+    secretName: "efk-es-secret"
+    usernameKey: "username"
+    passwordKey: "password"
+  volumeMounts:
+    mountPath: "/mnt/secrets-store"
+    readOnly: true
+  ports:
+    http: 5601
+  volumes:
+    name: secrets-store-inline
+    csi:
+      driver: "secrets-store.csi.k8s.io"
+      readOnly: true
+      secretProviderClass: "efk-aws-secret-provider"
+  ingress:
+    host: kibana-dev.312redhat.com
+    className: nginx
+    annotations: 
+      rewrite_target: /
+      ssl_redirect: "false"
+      whitelistSourceRange: "104.7.156.179/32"
+    path: /
+    pathType: Prefix
+  serviceAccountRole: arn:aws:iam::340924313311:role/EFKSecretsRole
+
+
+fluentd:
+  name: fluentd
+  image:
+    repository: fluent/fluentd-kubernetes-daemonset
+    tag: v1.18.0-debian-elasticsearch8-1.2
+  appConfig:
+    env:
+    - name:  FLUENT_ELASTICSEARCH_HOST
+      value: "elasticsearch-svc.logging.svc.cluster.local"
+    - name:  FLUENT_ELASTICSEARCH_PORT
+      value: "9200"
+    - name: FLUENT_ELASTICSEARCH_SCHEME
+      value: "http"
+    - name: FLUENTD_SYSTEMD_CONF
+      value: disable
+    - name: FLUENT_ELASTICSEARCH_LOGSTASH_FORMAT
+      value: "true"
+    - name: FLUENT_ELASTICSEARCH_LOGSTASH_INDEX_NAME
+      value: "logstash"
+    - name: FLUENT_CONTAINER_TAIL_EXCLUDE_PATH
+      value: /var/log/containers/fluentd-*
+    - name: FLUENT_CONTAINER_TAIL_PARSER_TYPE
+      value: /^(?<time>.+) (?<stream>stdout|stderr) [^ ]* (?<log>.*)$/
+  resources:
+    limits:
+      memory: "200Mi"
+    requests:
+      cpu: "100m"
+      memory: "200Mi"
+  volumeMounts:
+    - name: varlog
+      mountPath: /var/log
+    - name: varlibdockercontainers
+      mountPath: /var/lib/docker/containers
+  volumes:
+    - name: varlog
+      path: /var/log
+    - name: varlibdockercontainers
+      path: /var/lib/docker/containers
+  terminationGracePeriod: 30
+
+
+secretProvider:
+  name: efk-aws-secret-provider
+aws:
+  region: us-east-1
+  secretArn: arn:aws:secretsmanager:us-east-1:340924313311:secret:dev/efk/elasticsearch-HzOZoc
+  jmesPath:
+    - path: "ES_USERNAME"
+      objectAlias: "esUsername"
+    - path: ES_PASSWORD
+      objectAlias: "esPassword"
+k8sSecret:
+  name: efk-es-secret
+  data: 
+    - objectName: "esUsername"
+      key: "username"
+    - objectName: "esPassword"
+      key: "password"

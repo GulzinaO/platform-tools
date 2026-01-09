@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.kubeStateMetrics.name }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.kubeStateMetrics.name }} 
+spec:
+  replicas: {{ .Values.kubeStateMetrics.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.kubeStateMetrics.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.kubeStateMetrics.name }}
+    spec:
+      serviceAccountName: {{ .Values.applicationName }}-sa
+      containers:
+        - name: {{ .Values.kubeStateMetrics.name }}
+          image: {{ .Values.kubeStateMetrics.image }}
+          ports:
+            - containerPort: {{ .Values.kubeStateMetrics.port }}
+        

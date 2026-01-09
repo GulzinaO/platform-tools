@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.applicationName }}
+  namespace: {{ .Values.namespace }} #monitoring
+spec:
+  replicas: {{ .Values.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.applicationName }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.applicationName }}
+    spec:
+      serviceAccountName: {{ .Values.applicationName }}-sa
+      containers:
+        - name: {{ .Values.applicationName }}
+          image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+          ports:
+            - containerPort: {{ .Values.port }}
+          # Mount secrets from AWS Secrets Manager (using SecretProviderClass)
+          volumeMounts:
+            - name: secrets-store-inline
+              mountPath: "/mnt/secrets-store"
+              readOnly: true
+            - name: {{ .Values.datasource.volumeName }}
+              mountPath: {{ .Values.datasource.mountPath }}
+            - name: {{ .Values.storage.volumeName }}
+              mountPath: {{ .Values.storage.mountPath }}
+              
+          # Env variables
+          env:
+            - name: GF_SECURITY_ADMIN_USER_FILE
+              value: "/mnt/secrets-store/{{ .Values.secretProviderClass.userAlias }}"
+            - name: GF_SECURITY_ADMIN_PASSWORD_FILE
+              value: "/mnt/secrets-store/{{ .Values.secretProviderClass.passwordAlias }}"
+              
+      volumes:
+        - name: secrets-store-inline
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: {{ .Values.secretProviderClass.name }} # Reference the SPCN
+        - name: {{ .Values.datasource.volumeName }}
+          configMap:
+            name: {{ .Values.datasource.configMapName }}
+        - name: {{ .Values.storage.volumeName }}
+          persistentVolumeClaim:
+            claimName: {{ .Values.applicationName }}-pvc
+
+      securityContext:
+        runAsUser: {{ .Values.securityContext.runAsUser }}
+        fsGroup: {{ .Values.securityContext.fsGroup }}
+

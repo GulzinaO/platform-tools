@@ -1,0 +1,14 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ .Values.rbac.roleName }}-binding  # Example: "developer-readonly-role-binding"
+  annotations:
+    description: "Binds the ReadOnly ClusterRole to the DeveloperProdAccessRole IAM role"
+subjects:
+  - kind: User
+    name: {{ .Values.rbac.userName }}  # Kubernetes username, e.g., "developer-prod-readonly"
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole
+  name: {{ .Values.rbac.roleName }}  # Example: "developer-readonly-role"
+  apiGroup: rbac.authorization.k8s.io

@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.datasource.configMapName }}
+  namespace: {{ .Values.namespace }}
+data:
+  prometheus-datasource.yaml: |
+    apiVersion: 1
+    datasources:
+      - name: {{ .Values.datasource.name }}
+        type: {{ .Values.datasource.type }}
+        url: {{ .Values.datasource.prometheus.url }}
+        access: {{ .Values.datasource.access }}
+        isDefault: {{ .Values.datasource.isDefault }}

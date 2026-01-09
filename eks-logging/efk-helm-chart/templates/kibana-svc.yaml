@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  namespace: {{ .Values.global.namespace }}
+  name: "{{ .Values.kibana.name }}-svc"
+  labels:
+    app: {{ .Values.kibana.name }}
+spec:
+  selector:
+    app: {{ .Values.kibana.name }}
+  type: ClusterIP
+  ports:
+    - port: {{ .Values.kibana.ports.http }}
+      targetPort: {{ .Values.kibana.ports.http }}
+      protocol: TCP

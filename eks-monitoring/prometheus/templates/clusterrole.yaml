@@ -1,0 +1,81 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ .Values.applicationName }}-clusterrole
+rules:
+  # Core Kubernetes resources
+  - apiGroups: [""]
+    resources:
+      {{- range .Values.clusterRole.resources.core }}
+      - {{ . }}
+      {{- end }}
+    verbs:
+      {{- range .Values.clusterRole.verbs }}
+      - {{ . }}
+      {{- end }}
+     
+  # Extensions and apps API groups
+  - apiGroups: ["extensions", "apps"]
+    resources:
+      {{- range .Values.clusterRole.resources.extensions }}
+      - {{ . }}
+      {{- end }}
+    verbs:
+      {{- range .Values.clusterRole.verbs }}
+      - {{ . }}
+      {{- end }}
+    
+  # Batch API group
+  - apiGroups: ["batch"]
+    resources:
+      {{- range .Values.clusterRole.resources.batch }}
+      - {{ . }}
+      {{- end }}
+    verbs:
+      {{- range .Values.clusterRole.verbs }}
+      - {{ . }}
+      {{- end }}  
+
+  # Networking API group
+  - apiGroups: ["networking.k8s.io"]
+    resources:
+      {{- range .Values.clusterRole.resources.networking }}
+      - {{ . }}
+      {{- end }}
+    verbs:
+      {{- range .Values.clusterRole.verbs }}
+      - {{ . }}
+      {{- end }}
+
+  # Storage API group
+  - apiGroups: ["storage.k8s.io"]
+    resources:
+      {{- range .Values.clusterRole.resources.storage }}
+      - {{ . }}
+      {{- end }}
+    verbs:
+      {{- range .Values.clusterRole.verbs }}
+      - {{ . }}
+      {{- end }}
+
+  # AdmissionRegistration API group
+  - apiGroups: ["admissionregistration.k8s.io"]
+    resources:
+      {{- range .Values.clusterRole.resources.admissionregistration }}
+      - {{ . }}
+      {{- end }}
+    verbs:
+      {{- range .Values.clusterRole.verbs }}
+      - {{ . }}
+      {{- end }}
+
+  # Coordination API group
+  - apiGroups: ["coordination.k8s.io"]
+    resources:
+      {{- range .Values.clusterRole.resources.coordination }}
+      - {{ . }}
+      {{- end }}
+    verbs:
+      {{- range .Values.clusterRole.verbs }}
+      - {{ . }}
+      {{- end }}

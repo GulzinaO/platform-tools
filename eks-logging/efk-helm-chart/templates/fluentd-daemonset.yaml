@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  namespace: {{ .Values.global.namespace }}
+  name: {{ .Values.fluentd.name }}
+  labels:
+    app: {{ .Values.fluentd.name }}
+spec:
+  selector:
+    matchLabels:
+      app: {{ .Values.fluentd.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.fluentd.name }}
+    spec:
+      serviceAccountName: "{{ .Values.fluentd.name }}-sa"
+      containers:
+      - name: {{ .Values.fluentd.name }}
+        image: "{{ .Values.fluentd.image.repository }}:{{ .Values.fluentd.image.tag }}"
+        env:
+          {{- range .Values.fluentd.appConfig.env }}
+          - name: {{ .name }}
+            value: "{{ .value }}"
+          {{- end }}
+        resources:
+          limits:
+            memory: {{ .Values.fluentd.resources.limits.memory }}
+          requests:
+            cpu: {{ .Values.fluentd.resources.requests.cpu }}
+            memory: {{ .Values.fluentd.resources.requests.memory }}
+        volumeMounts:
+        {{- range .Values.fluentd.volumeMounts }}
+        - name: {{ .name }}
+          mountPath: {{ .mountPath }}
+        {{- end }}
+          readOnly: true
+      terminationGracePeriodSeconds: {{ .Values.fluentd.terminationGracePeriod }}
+      volumes:
+      {{- range .Values.fluentd.volumes }}
+      - name: {{ .name }}
+        hostPath:
+          path: {{ .path }}
+      {{- end }}

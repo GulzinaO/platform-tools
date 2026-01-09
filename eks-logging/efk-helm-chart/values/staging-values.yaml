@@ -1,0 +1,103 @@
+global:
+  namespace: logging
+
+
+elasticsearch:
+  name: elasticsearch
+  #image: "docker.elastic.co/elasticsearch/elasticsearch"
+  image:
+    repository: elasticsearch
+    tag: "8.17.1"
+  replicas: 1
+  resources:
+    limits:
+      cpu: "1000m"
+      memory: "2Gi"
+    requests:
+      cpu: "500m"
+      memory: "1Gi"
+  ports:
+    http: 9200
+    transport: 9300
+  volumeMounts:
+    volumeMountName: data
+    volumeMountPath: "/usr/share/elasticsearch/data"
+  clusterName: "k8s-logs"
+  discoverySeedHosts: "elasticsearch-0.elasticsearch-svc.logging.svc.cluster.local"
+  clusterInitialMasterNodes: "elasticsearch-0"
+  javaOpts: "-Xms512m -Xmx512m"
+  securityEnabled: "false"
+  appConfig:
+    initContainers:
+      image: busybox
+  storage: 1Gi
+  storageClassName: gp2
+
+
+kibana:
+  name: kibana
+  replicas: 1
+  image:
+    repository: kibana
+    tag: "8.17.1"
+  resources:
+    limits:
+      cpu: "1000m"
+      memory: "2Gi"
+    requests:
+      cpu: "250m"
+      memory: "1Gi"
+  env:
+    name: ELASTICSEARCH_HOSTS
+    value: "http://elasticsearch-svc.logging.svc.cluster.local:9200"
+  ports:
+    http: 5601
+  ingress:
+    host: kibana-staging.312redhat.com
+    className: nginx
+    annotations: 
+      rewrite_target: /
+      ssl_redirect: "false"
+    path: /
+    pathType: Prefix
+
+fluentd:
+  name: fluentd
+  image:
+    repository: fluent/fluentd-kubernetes-daemonset
+    tag: v1.18.0-debian-elasticsearch8-1.1
+  appConfig:
+    env:
+    - name:  FLUENT_ELASTICSEARCH_HOST
+      value: "elasticsearch-svc.logging.svc.cluster.local"
+    - name:  FLUENT_ELASTICSEARCH_PORT
+      value: "9200"
+    - name: FLUENT_ELASTICSEARCH_SCHEME
+      value: "http"
+    - name: FLUENTD_SYSTEMD_CONF
+      value: disable
+    - name: FLUENT_ELASTICSEARCH_LOGSTASH_FORMAT
+      value: "true"
+    - name: FLUENT_ELASTICSEARCH_LOGSTASH_INDEX_NAME
+      value: "logstash"
+    - name: FLUENT_CONTAINER_TAIL_EXCLUDE_PATH
+      value: /var/log/containers/fluentd-*
+    - name: FLUENT_CONTAINER_TAIL_PARSER_TYPE
+      value: /^(?<time>.+) (?<stream>stdout|stderr) [^ ]* (?<log>.*)$/
+  resources:
+    limits:
+      memory: "200Mi"
+    requests:
+      cpu: "100m"
+      memory: "200Mi"
+  volumeMounts:
+    - name: varlog
+      mountPath: /var/log
+    - name: varlibdockercontainers
+      mountPath: /var/lib/docker/containers
+  volumes:
+    - name: varlog
+      path: /var/log
+    - name: varlibdockercontainers
+      path: /var/lib/docker/containers
+  terminationGracePeriod: 30

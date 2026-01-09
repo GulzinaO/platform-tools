@@ -1,0 +1,44 @@
+configMap:
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.applicationName }}-config
+  namespace: {{ .Values.namespace }}
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: {{ .Values.prometheus.scrapeInterval | default "30s" }}
+      scrape_timeout: {{ .Values.prometheus.scrapeTimeout | default "10s" }}
+      evaluation_interval: {{ .Values.prometheus.evaluationInterval | default "30s" }}
+    scrape_configs:
+      {{- range .Values.scrapeConfigs }}
+      - job_name: '{{ .jobName }}'
+        {{- if .static_configs }}
+        static_configs:
+          {{- range .static_configs }}
+          - targets: ['{{ .targets | join "', '" }}']
+          {{- end }}
+        {{- end }}
+        {{- if .kubernetes_sd_configs }}
+        kubernetes_sd_configs:
+          {{- range .kubernetes_sd_configs }}
+          - role: '{{ .role }}'
+          {{- end }}
+        {{- end }}
+        {{- if .metrics_path }}
+        metrics_path: '{{ .metrics_path }}'
+        {{- end }}
+        {{- if .scheme }}
+        scheme: '{{ .scheme }}'
+        {{- end }}
+        {{- if .relabel_configs }}
+        relabel_configs:
+          {{- range .relabel_configs }}
+          - source_labels: ['{{ .source_labels | join "', '" }}']
+            action: '{{ .action }}'
+            regex: '{{ .regex }}'
+            replacement: '{{ .replacement }}'
+            target_label: '{{ .target_label }}'
+          {{- end }}
+        {{- end }}
+      {{- end }}

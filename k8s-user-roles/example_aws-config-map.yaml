@@ -1,0 +1,32 @@
+apiVersion: v1
+data:
+  mapRoles: |
+    - rolearn: arn:aws:iam::340924313311:role/temporary-eks-cluster-dev-iam-NodeInstanceRole-Gxyn1hAfrhZI
+      username: system:node:{{EC2PrivateDNSName}}
+      groups:
+        - system:bootstrappers
+        - system:nodes
+        # next line allows deployments (jenkins)
+        - system:masters
+    - rolearn: arn:aws:iam::340924313311:role/AWSReservedSSO_Administrator_f285af2e87635301
+      username: devops-users
+      groups:
+        - system:masters
+    - rolearn: arn:aws:iam::340924313311:role/24b_Redhat_developer_prod_Access_Role
+      username: developer-prod-readonly
+      groups:
+        - system:authenticated
+kind: ConfigMap
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"v1","data":{"mapRoles":"- rolearn: arn:aws:iam::340924313311:role/temporary-eks-cluster-dev-iam-NodeInstanceRole-Gxyn1hAfrhZI\n  username: system:node:{{EC2PrivateDNSName}}\n  groups:\n    - system:bootstrappers\n    - system:nodes\n    # next line allows deployments (jenkins)\n    - system:masters\n- rolearn: arn:aws:iam::340924313311:role/arn:aws:iam::340924313311:role/aws-reserved/sso.amazonaws.com/us-east-2/AWSReservedSSO_Administrator_f285af2e87635301\n  username: devops-users\n  groups:\n    - system:masters\n"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"aws-auth","namespace":"kube-system"}}
+    meta.helm.sh/release-name: readonly-user
+    meta.helm.sh/release-namespace: default
+  creationTimestamp: "2025-01-26T05:14:45Z"
+  labels:
+    app.kubernetes.io/managed-by: Helm
+  name: aws-auth
+  namespace: kube-system
+  resourceVersion: "3309721"
+  uid: f6f476d4-da9b-4ff0-ac86-7bcae37ca9a4

@@ -1,0 +1,49 @@
+#Application Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.applicationName }}
+  namespace: {{ .Values.namespace }}
+spec:
+  type: {{ .Values.service.type }}  
+  ports:
+    - port: {{ .Values.service.port }}
+      targetPort: {{ .Values.ports.containerPort }}
+      protocol: {{ .Values.service.protocol }}  
+  selector:
+    app: {{ .Values.applicationName }}
+
+---
+
+# Node Exporter Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.nodeExporter.name }}
+  namespace: {{ .Values.namespace }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - port: {{ .Values.nodeExporter.port }}
+      targetPort: {{ .Values.nodeExporter.port }}
+      protocol: {{ .Values.service.protocol }}
+  selector:
+    app: {{ .Values.nodeExporter.name }}
+
+---
+
+# Kube-State-Metrics Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.kubeStateMetrics.name }}
+  namespace: {{ .Values.namespace }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - port: {{ .Values.kubeStateMetrics.port }}
+      targetPort: {{ .Values.kubeStateMetrics.port }}
+      protocol: {{ .Values.service.protocol }}
+  selector:
+    app: {{ .Values.kubeStateMetrics.name }}
+
