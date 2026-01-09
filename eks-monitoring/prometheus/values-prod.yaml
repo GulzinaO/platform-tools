@@ -1,0 +1,33 @@
+# General Configuration
+applicationName: prometheus
+namespace: monitoring
+replicas: 5  # Production environments need high availability
+image:
+  repository: prom/prometheus
+  tag: latest  
+  #pullPolicy: Always   
+resources:
+  limits:
+    cpu: "4"      # Allocate more CPU for production usage
+    memory: "16Gi"  # Increase memory for high data volume and processing
+  requests:
+    cpu: "2"      
+    memory: "8Gi" 
+ports:
+  containerPort: 9090  
+
+# Security context - Production should be more secure
+securityContext:
+  runAsUser: 1000  # Default Prometheus user
+  #fsGroup: 2000   
+  allowPrivilegeEscalation: false
+  runAsGroup: 2000  
+
+# Service Configuration 
+service:
+  type: LoadBalancer  # In production, typically use LoadBalancer for external access to Prometheus
+  port: 9090
+  targetPort: 9090
+  protocol: TCP
+
+ 

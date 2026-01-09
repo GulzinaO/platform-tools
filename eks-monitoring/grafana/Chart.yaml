@@ -1,0 +1,28 @@
+apiVersion: v2
+name: grafana
+description: A Helm chart for deploying Grafana with Ingress and AWS Secrets Manager integration.
+type: application
+version: 1.0.0
+appVersion: "9.7.0"  
+  
+# Maintainer info
+maintainers:
+  - name: "Tatiana Stock"
+    email: "tatiana.sto@edu.312school.com"
+
+# Keywords related to the chart for easy search
+keywords:
+  - grafana
+  - monitoring
+  - observability
+  - kubernetes
+  - eks
+  - aws
+
+# A short summary of what the chart does
+longDescription: |
+  This Helm chart deploys Grafana with Ingress and AWS Secrets Manager integration.
+  It supports access control via whitelisted source IP and TLS encryption.
+  Grafana is configured to use AWS Secrets Manager for fetching admin credentials.
+  This setup is suitable for production environments.
+

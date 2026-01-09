@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Values.applicationName }}-pvc
+  namespace: {{ .Values.namespace }}
+spec:
+  #labels:
+    #app: {{ .Values.applicationName }} 
+  accessModes:
+    - {{ .Values.storage.accessMode }} 
+  resources:
+    requests:
+      storage: {{ .Values.storage.size }} 
+  storageClassName: {{ .Values.storage.storageClassName | default "gp2" }} # Default to gp2, adjust as necessary
+

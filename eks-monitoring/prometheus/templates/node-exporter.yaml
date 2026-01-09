@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: {{ .Values.nodeExporter.name }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.nodeExporter.name }}
+spec:
+  selector:
+    matchLabels:
+      app: {{ .Values.nodeExporter.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.nodeExporter.name }}
+    spec:
+      serviceAccountName: {{ .Values.applicationName }}-sa
+      hostNetwork: true  # Allows access to host's network interfaces
+      containers:
+        - name: {{ .Values.nodeExporter.name }}
+          image: {{ .Values.nodeExporter.image }}
+          ports:
+            - containerPort: {{ .Values.nodeExporter.port }}
+          resources:
+            requests:
+              cpu: {{ .Values.nodeExporter.resources.requests.cpu }}
+              memory: {{ .Values.nodeExporter.resources.requests.memory }}
+            limits:
+              cpu: {{ .Values.nodeExporter.resources.limits.cpu }}
+              memory: {{ .Values.nodeExporter.resources.limits.memory }}
+          #livenessProbe:
+            #httpGet:
+              #path: /healthz
+              #port: 9100
+            #initialDelaySeconds: 30
+            #periodSeconds: 10
+          #readinessProbe:
+            #httpGet:
+              #path: /metrics
+              #port: 9100
+            #initialDelaySeconds: 30
+            #periodSeconds: 10
+          #securityContext:
+            #runAsUser: 65534   # Non-root user
+            #runAsGroup: 65534  # Non-root group
+            #fsGroup: 65534     # Non-root filesystem group

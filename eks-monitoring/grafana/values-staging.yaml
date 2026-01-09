@@ -1,0 +1,79 @@
+# Grafana deployment configuration
+applicationName: grafana
+image:
+  repository: grafana/grafana
+  tag: latest
+namespace: monitoring
+replicas: 1
+port: 3000
+# Grafana configuration
+securityContext:
+  runAsUser: 472  # Default Grafana user
+  fsGroup: 472    # Ensures writable access to volumes
+# SecretProviderClass Configuration
+secretProviderClass:
+  name: grafana-secret-provider-class
+  awsSecretArn: "arn:aws:secretsmanager:us-east-1:340924313311:secret:grafana-tls-secret-d5r9GA" # ARN of the AWS Secrets Manager secret
+  userAlias: "grafana-admin"  # File in the container where the admin username will be stored
+  passwordAlias: "grafana-password"  # File in the container where the admin password will be stored
+#  PersistentVolumeClaim for Grafana data storage
+storage:
+  size: 10Gi
+  volumeName: grafana-storage
+  mountPath: /var/lib/grafana
+  storageClassName: gp2
+# Datasource configuration for Grafana
+datasource:
+  enabled: true
+  configMapName: grafana-datasource
+  name: Prometheus
+  type: prometheus
+  prometheus:
+    url: http://prometheus.monitoring.svc.cluster.local:9090
+  access: proxy
+  isDefault: true
+  volumeName: grafana-datasource
+  mountPath: /etc/grafana/provisioning/datasources
+# Service configuration for exposing Grafana
+service:
+  enabled: true
+  type: ClusterIP
+  port: 3000
+  targetPort: 3000
+  protocol: TCP
+# Clusterrole configuration for Grafana
+clusterRole:
+  apiGroups: [""]  # List of API groups
+  resources:
+    - services
+    - endpoints
+    - pods
+  verbs:
+    - get
+    - list
+    - watch
+# Ingress confuguration for Grafana
+ingress:
+  enabled: true
+  host: grafana-redhat-staging.312redhat.com
+  #whitelistIP: "73.22.47.54" #  home public IP or any other whitelisted IP
+  sslRedirect: "true"  # Enforce SSL redirection (set to "false" if not needed)
+  proxyConnectTimeout: "30"  # Custom proxy connect timeout in seconds
+  proxyReadTimeout: "120"
+# Enable the collection and monitoring of Grafana metrics
+metrics:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+# ServiceAccount and IAM Role Configuration
+serviceAccount:
+  create: true
+  iamRoleArn: arn:aws:iam::340924313311:role/Grafana
+ # Certificate Configuration
+certificate:
+  duration: 2160h  # Customizable duration of the certificate
+  renewBefore: 360h  # Customizable renewal time
+  issuerRef:
+    name: letsencrypt-dev  # Issuer for certificate
+    kind: ClusterIssuer  # Kind of the issuer
+    group: cert-manager.io  # Group for the issuer

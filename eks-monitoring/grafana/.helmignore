@@ -1,0 +1,49 @@
+# Exclude common editor files
+*.swp
+*.swo
+*~
+*.bak
+*.tmp
+*.idea/
+.vscode/
+
+# Exclude Helm chart dependencies and cache
+charts/
+.cache/
+*.tgz
+
+# Exclude files related to Git
+.git/
+.gitmodules
+.gitignore
+
+# Exclude build or generated files
+*.md
+LICENSE
+README.md
+
+# Exclude temporary or system-specific files
+.DS_Store
+Thumbs.db
+
+# Exclude environment-specific files (can be adjusted based on your needs)
+values-dev.yaml
+# values-prod.yaml
+
+# Exclude Kubernetes manifests from charts (if they are not needed)
+# manifests/
+
+# Exclude sensitive or unnecessary files
+*.key
+*.crt
+*.pem
+
+# Exclude secret management related files (not used directly in Helm Chart)
+secret-provider.yaml
+*.env
+
+# Exclude Helm hooks if not needed (optional)
+hooks/
+
+# Exclude any temporary files created by Helm or other tools
+*.yaml~  

@@ -1,0 +1,23 @@
+# Ignore .DS_Store files
+.DS_Store
+
+# Ignore local development files
+*.dev
+
+# Ignore Helm charts' dependencies that are already in the 'charts/' directory
+charts/*
+
+# Ignore any README files
+README.md
+
+# Ignore any text or log files
+*.log
+*.txt
+
+# Ignore directories related to version control
+.git/
+.vscode/
+.idea/
+
+# Ignore Helm package output
+*.tgz

@@ -1,0 +1,35 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ .Values.applicationName }}-tls
+  namespace: {{ .Values.namespace }}
+spec:
+  # Secret where the TLS certificate will be stored
+  secretName: {{ .Values.applicationName }}-tls-secret
+  # Private key configuration (optional)
+  privateKey:
+    algorithm: RSA
+    encoding: PKCS1
+    size: 2048
+  # Duration and renewal settings
+  duration: {{ .Values.certificate.duration | default "2160h" }}  # 90 days
+  renewBefore: {{ .Values.certificate.renewBefore | default "360h" }}  # Renew 15 days before expiration
+  # DNS names for the certificate
+  dnsNames:
+    - {{ .Values.ingress.host }} # The domain for Grafana
+  # Issuer reference (Let's Encrypt issuer)
+  issuerRef:
+    name: {{ .Values.certificate.issuerRef.name | default "letsencrypt-dev" }}
+    kind: {{ .Values.certificate.issuerRef.kind | default "ClusterIssuer" }}
+    group: {{ .Values.certificate.issuerRef.group | default "cert-manager.io" }}
+
+
+
+
+
+
+
+
+
+
+

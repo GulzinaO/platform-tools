@@ -1,0 +1,128 @@
+# Prometheus deployment configuration
+applicationName: prometheus
+namespace: monitoring
+replicas: 1
+image:
+  repository: prom/prometheus
+  tag: latest
+resources:
+  limits:
+    cpu: "500m"
+    memory: "1Gi"
+  requests:
+    cpu: "250m"
+    memory: "512Mi"
+ports:
+  containerPort: 9090
+# Prometheus configuration
+securityContext:
+  runAsUser: 1000  # Default prometheus user
+  fsGroup: 2000    # Ensures writable access to volumes
+# Service configuration for exposing Prometheus
+service:
+  type: ClusterIP
+  port: 9090
+  targetPort: 9090
+  protocol: TCP
+# PersistentVolumeClaim for Prometheus data storage
+storage:
+  size: 10Gi
+  accessMode: ReadWriteOnce
+  storageClassName: gp2
+# Node Exporter configuration
+nodeExporter:
+  name: node-exporter
+  image: quay.io/prometheus/node-exporter
+  port: 9100
+  #serviceAccount: {{ .Values.applicationName }}-node-exporter
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "256Mi"
+    limits:
+      cpu: "200m"
+      memory: "512Mi"
+
+# Kube State Metrics configuration
+kubeStateMetrics:
+  name: kube-state-metrics
+  image: registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.4.2
+  replicas: 1
+  port: 8080
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "256Mi"
+    limits:
+      cpu: "200m"
+      memory: "512Mi"
+
+#Configuration for clusterrole
+clusterRole:
+  resources:
+    core:
+      - nodes
+      - nodes/proxy
+      - nodes/stats
+      - nodes/metrics
+      - pods
+      - services
+      - secrets
+      - endpoints
+      - configmaps
+      - persistentvolumes
+      - persistentvolumeclaims
+      - namespaces
+      - resourcequotas
+      - limitranges
+      - replicationcontrollers
+    extensions:
+      - deployments
+      - replicasets
+      - daemonsets
+      - statefulsets
+    batch:                             # Add the batch API group
+      - jobs
+      - cronjobs
+    networking:                        # Add networking API group
+      - networkpolicies
+      - ingresses
+    storage:                           # Add storage API group
+      - storageclasses
+      - volumeattachments
+    admissionregistration:             # Add admissionregistration API group
+      - validatingwebhookconfigurations
+      - mutatingwebhookconfigurations
+    coordination:                      # Add coordination API group
+      - leases
+  verbs:
+    - get
+    - list
+    - watch
+  nonResourceURLs:
+    - /metrics
+    - /healthz
+# Scrape configs to be templated in the ConfigMap
+prometheus:
+  scrapeInterval: 15s
+  scrapeTimeout: 5s
+  evaluationInterval: 15s
+scrapeConfigs:
+  - jobName: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+  - jobName: 'node-exporter'
+    kubernetes_sd_configs:
+      - role: 'node'
+    scheme: http
+    metrics_path: /metrics
+    relabel_configs:
+      - source_labels: ['__address__']
+        action: replace
+        regex: (.*):10250
+        replacement: $1:9100
+        target_label: __address__
+  - jobName: 'kube-state-metrics'
+    static_configs:
+      - targets: ['kube-state-metrics.monitoring.svc.cluster.local:8080']
+  
