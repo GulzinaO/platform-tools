@@ -1,8 +1,0 @@
-# Testing Deployment
-namespace: external-dns
-appname: test-nginx
-applabel: nginx
-image:
-  repository: nginx
-port: 80
-domain_name: vadim.312redhat.com

@@ -1,4 +1,0 @@
-rbac:
-  roleName: "developer-readonly-clusterrole"  # Name of the ClusterRole
-  userName: "developer-readonly-user"  # Kubernetes Username
-  

@@ -1,4 +1,4 @@
-# 312-eks-common
+# eks-common
 
 ## Contents
   This repository contains the following files:
@@ -27,5 +27,5 @@
   2. Run:
       ~~~bash
       make cluster version=1.31 role=EXAMPLE_IAM_ROLE
-      make cluster version=1.31 role="arn:aws:iam::036692858685:role/aws-reserved/sso.amazonaws.com/us-east-2/AWSReservedSSO_Administrator_0238c8388aaa3bbe"
+      make cluster version=1.31 role=${MY_ROLE_ARN}
       ~~~
