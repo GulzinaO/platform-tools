@@ -6,10 +6,7 @@ This repository is structured to support the deployment and management of variou
 ## Repository Structure
 - `cluster-autoscaler/`: Configurations for the Kubernetes Cluster Autoscaler.
 - `eks-cloudformation/`: CloudFormation templates for EKS cluster creation.
-- `eks-logging/`: Logging tools for EKS.
 - `eks-monitoring/`: Monitoring tools for EKS.
-- `external-dns/`: Configuration for External DNS setup in Kubernetes.
-- `k8s-user-roles/`: Kubernetes user roles and permissions setup.
 - `state-buckets-manual/`: Terraform configurations for manually setting up state buckets.
 
 ## Contribution Guidelines
